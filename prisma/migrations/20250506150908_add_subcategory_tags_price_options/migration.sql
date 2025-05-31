@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "Item" ALTER COLUMN "subcategory" DROP DEFAULT,
+ALTER COLUMN "tags" DROP DEFAULT;

@@ -1,0 +1,143 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  role      Int?     
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  orders    Order[]
+}
+
+model Menu {
+  id              Int      @id @default(autoincrement())
+  name            String
+  description     String?
+  isAcceptingOrders Boolean @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  tables          Table[]
+  items           Item[]   @relation("MenuItems")
+}
+
+model Table {
+  id              Int              @id @default(autoincrement())
+  tableNumber     Int              @unique
+  qrCodeUrl       String
+  location        String?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  orders          Order[]
+  cartItems       CartItem[]
+  realTimeUpdates RealTimeUpdate[]
+  menu            Menu             @relation(fields: [menuId], references: [id])
+  menuId          Int
+}
+
+model Category {
+  id            Int            @id @default(autoincrement())
+  name          String
+  displayOrder  Int            @default(0)
+  imageUrl      String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  items         Item[]
+  specialOffers SpecialOffer[]
+}
+
+model Item {
+  id              Int              @id @default(autoincrement())
+  name            String
+  description     String?
+  fullPrice       Decimal          @db.Decimal(10, 2)
+  halfPrice       Decimal?         @db.Decimal(10, 2)
+  preparationTime Int
+  imageUrl        String?
+  isAvailable     Boolean          @default(true)
+  subcategory     String?
+  tags            String[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  category        Category         @relation(fields: [categoryId], references: [id])
+  categoryId      Int
+  orderItems      OrderItem[]
+  cartItems       CartItem[]
+  specialOffers   SpecialOffer[]
+  realTimeUpdates RealTimeUpdate[]
+  menus           Menu[]           @relation("MenuItems")
+}
+
+model SpecialOffer {
+  id          Int       @id @default(autoincrement())
+  title       String
+  description String?
+  validFrom   DateTime
+  validTo     DateTime
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  item        Item?     @relation(fields: [itemId], references: [id])
+  itemId      Int?
+  category    Category? @relation(fields: [categoryId], references: [id])
+  categoryId  Int?
+}
+
+model Order {
+  id             Int         @id @default(autoincrement())
+  orderTime      DateTime    @default(now())
+  status         String      @default("PENDING")
+  total          Decimal     @db.Decimal(10, 2)
+  paymentDetails Json?       // Added for storing payment and tax information
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  user           User?       @relation(fields: [userId], references: [id])
+  userId         Int?
+  table          Table       @relation(fields: [tableId], references: [id])
+  tableId        Int
+  orderItems     OrderItem[]
+}
+
+model OrderItem {
+  id            Int      @id @default(autoincrement())
+  quantity      Int
+  price         Decimal  @db.Decimal(10, 2)
+  isHalfPortion Boolean  @default(false)
+  modifiers     Json?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  order         Order    @relation(fields: [orderId], references: [id])
+  orderId       Int
+  item          Item     @relation(fields: [itemId], references: [id])
+  itemId        Int
+}
+
+model RealTimeUpdate {
+  id         Int      @id @default(autoincrement())
+  updateType String
+  updatedAt  DateTime @default(now())
+  table      Table    @relation(fields: [tableId], references: [id])
+  tableId    Int
+  item       Item     @relation(fields: [itemId], references: [id])
+  itemId     Int
+}
+
+model CartItem {
+  id            Int      @id @default(autoincrement())
+  quantity      Int
+  isHalfPortion Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  table         Table    @relation(fields: [tableId], references: [id])
+  tableId       Int
+  item          Item     @relation(fields: [itemId], references: [id])
+  itemId        Int
+}
