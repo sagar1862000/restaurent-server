@@ -6,10 +6,10 @@
   "scripts": {
     "dev": "nodemon server.ts",
     "build": "tsc",
-    "studio": "prisma studio",
+    "prisma:studio": "prisma studio",
     "start": "node dist/server.js",
-    "generate": "prisma generate",
-    "migrate": "prisma migrate dev"
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev"
   },
   "keywords": [],
   "author": "",
